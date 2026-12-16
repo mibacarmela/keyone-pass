@@ -1,0 +1,27 @@
+﻿# Build outputs
+build/bin/
+frontend/dist/
+frontend/node_modules/
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs / env
+*.log
+.env
+.env.*
+
+# Local runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.exe
+*.msi
+*.zip
+
+# Temp
+_tmp_*

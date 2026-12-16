@@ -1,0 +1,114 @@
+/**
+ * KeyOne Pass design tokens.
+ *
+ * Single source of truth for the visual language described in docs/DESIGN_SYSTEM.md.
+ * Hover/active colors are mixed with the white surface (never gradients). The
+ * `-rgb` channel values let Tailwind utilities apply alpha (e.g. ring-blue/20).
+ */
+
+:root {
+  /* Palette — core */
+  --kop-navy: #14243a;
+  --kop-navy-rgb: 20 36 58;
+  --kop-navy-hover: #27364a;
+  --kop-navy-hover-rgb: 39 54 74;
+  --kop-navy-active: #3a475a;
+  --kop-navy-active-rgb: 58 71 90;
+
+  --kop-blue: #246bce;
+  --kop-blue-rgb: 36 107 206;
+  --kop-blue-hover: #3677d2;
+  --kop-blue-hover-rgb: 54 119 210;
+  --kop-blue-active: #4783d6;
+  --kop-blue-active-rgb: 71 131 214;
+
+  --kop-background: #f5f7fa;
+  --kop-background-rgb: 245 247 250;
+  --kop-surface: #ffffff;
+  --kop-surface-rgb: 255 255 255;
+
+  --kop-text: #172536;
+  --kop-text-rgb: 23 37 54;
+  /* --kop-text-muted is the specified secondary color; use the -strong variant
+     for small text on tinted surfaces where WCAG AA contrast is required. */
+  --kop-text-muted: #718096;
+  --kop-text-muted-rgb: 113 128 150;
+  --kop-text-muted-strong: #4a5568;
+  --kop-text-muted-strong-rgb: 74 85 104;
+
+  --kop-border: #e5eaf0;
+  --kop-border-rgb: 229 234 240;
+  --kop-border-strong: #cbd5e1;
+  --kop-border-strong-rgb: 203 213 225;
+
+  /* Palette — status */
+  --kop-success: #16865a;
+  --kop-success-rgb: 22 134 90;
+  --kop-success-text: #126b49;
+  --kop-success-text-rgb: 18 107 73;
+
+  --kop-warning: #d99a2b;
+  --kop-warning-rgb: 217 154 43;
+  --kop-warning-text: #8a5a0b;
+  --kop-warning-text-rgb: 138 90 11;
+
+  --kop-danger: #d64c4c;
+  --kop-danger-rgb: 214 76 76;
+  --kop-danger-hover: #d95a5a;
+  --kop-danger-hover-rgb: 217 90 90;
+  --kop-danger-active: #dd6969;
+  --kop-danger-active-rgb: 221 105 105;
+  --kop-danger-text: #b23b3b;
+  --kop-danger-text-rgb: 178 59 59;
+
+  /* Focus */
+  --kop-focus-ring: rgb(var(--kop-blue-rgb) / 0.2);
+  --kop-focus-ring-strong: rgb(var(--kop-blue-rgb) / 0.35);
+
+  /* Typography */
+  --kop-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --kop-text-11: 11px;
+  --kop-text-12: 12px;
+  --kop-text-13: 13px;
+  --kop-text-14: 14px;
+  --kop-text-16: 16px;
+  --kop-text-20: 20px;
+  --kop-text-28: 28px;
+  --kop-text-36: 36px;
+  --kop-leading-tight: 1.25;
+  --kop-leading-normal: 1.5;
+  --kop-leading-relaxed: 1.65;
+  --kop-tracking-heading: -0.01em;
+  --kop-tracking-body: 0;
+  --kop-tracking-label: 0.04em;
+
+  /* Spacing — 2/4/6/8/12/16/20/24/32/40 */
+  --kop-space-1: 2px;
+  --kop-space-2: 4px;
+  --kop-space-3: 6px;
+  --kop-space-4: 8px;
+  --kop-space-5: 12px;
+  --kop-space-6: 16px;
+  --kop-space-7: 20px;
+  --kop-space-8: 24px;
+  --kop-space-9: 32px;
+  --kop-space-10: 40px;
+
+  /* Shape and elevation */
+  --kop-radius-control: 6px;
+  --kop-radius-panel: 10px;
+  --kop-radius-pill: 999px;
+  --kop-shadow-flyout: 0 8px 24px rgb(var(--kop-navy-rgb) / 0.1),
+    0 2px 6px rgb(var(--kop-navy-rgb) / 0.06);
+
+  /* Motion — restrained and intentional */
+  --kop-duration-micro: 120ms;
+  --kop-duration-panel: 180ms;
+  --kop-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --kop-sidebar-width: 240px;
+  --kop-content-max: 1180px;
+  --kop-content-padding: 32px;
+  --kop-row-height: 44px;
+}
