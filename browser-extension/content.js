@@ -12,8 +12,34 @@
   }
   function findUsernameField(password) {
     const form = password?.form || document;
-    const candidates = Array.from(form.querySelectorAll('input[type="text"], input[type="email"], input[name*="user" i], input[name*="login" i], input[name*="email" i], input[autocomplete="username"], input:not([type])'));
-    return candidates.find((el) => el !== password && visible(el)) || null;
+    const candidates = Array.from(form.querySelectorAll('input:not([type="password"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="file"])'))
+      .filter((el) => el !== password && visible(el));
+    const score = (el) => {
+      const type = (el.getAttribute('type') || '').toLowerCase();
+      const name = (el.getAttribute('name') || '').toLowerCase();
+      const id = (el.getAttribute('id') || '').toLowerCase();
+      const ac = (el.getAttribute('autocomplete') || '').toLowerCase();
+      const ph = (el.getAttribute('placeholder') || '').toLowerCase();
+      const hay = `${name} ${id} ${ac} ${ph}`;
+      let s = 0;
+      if (type === 'email') s += 100;
+      if (ac.includes('username') || ac === 'email') s += 90;
+      if (/(email|e-mail|mail)/.test(hay)) s += 80;
+      if (/(user|login|identifier|account)/.test(hay)) s += 70;
+      if (type === 'text' || type === '') s += 10;
+      if (/(name|first|last|full)/.test(hay)) s -= 40;
+      // prefer fields closer before password
+      return s;
+    };
+    let best = null;
+    let bestScore = -999;
+    for (const el of candidates) {
+      const sc = score(el);
+      if (sc > bestScore) { best = el; bestScore = sc; }
+    }
+    // if best looks irrelevant (e.g. only name field), still return it only when score is decent; else null
+    if (best && bestScore >= 10) return best;
+    return candidates.find((el) => (el.getAttribute('type') || '').toLowerCase() === 'email') || null;
   }
   function extensionAlive() {
     try { return !!(chrome && chrome.runtime && chrome.runtime.id); } catch { return false; }
