@@ -37,6 +37,7 @@ export interface MyVaultScreenProps {
   onCountChange?: (count: number) => void
   /** When set, opens the create editor on mount/update trigger. */
   createSignal?: number
+  onCreateSignalConsumed?: () => void
 }
 
 const CATEGORY_ALL = 'all'
@@ -85,7 +86,7 @@ function formatDate(value: string): string {
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-export function MyVaultScreen({ searchQuery, onCountChange, createSignal }: MyVaultScreenProps) {
+export function MyVaultScreen({ searchQuery, onCountChange, createSignal, onCreateSignalConsumed }: MyVaultScreenProps) {
   const toast = useToast()
   const [items, setItems] = useState<vault.CredentialView[]>([])
   const [loading, setLoading] = useState(true)
@@ -130,13 +131,16 @@ export function MyVaultScreen({ searchQuery, onCountChange, createSignal }: MyVa
     void load()
   }, [load])
 
+  const lastCreateSignalRef = useRef<number>(0)
   useEffect(() => {
-    if (typeof createSignal === 'number' && createSignal > 0) {
+    if (typeof createSignal === 'number' && createSignal > 0 && createSignal !== lastCreateSignalRef.current) {
+      lastCreateSignalRef.current = createSignal
       setEditorMode('create')
       setSelected(null)
       setEditorOpen(true)
+      onCreateSignalConsumed?.()
     }
-  }, [createSignal])
+  }, [createSignal, onCreateSignalConsumed])
 
   const categories = useMemo(() => {
     const values = new Set<string>()

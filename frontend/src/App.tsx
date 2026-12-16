@@ -215,6 +215,7 @@ function AppContent() {
           <MyVaultScreen
             searchQuery={search}
             createSignal={createSignal}
+            onCreateSignalConsumed={() => setCreateSignal(0)}
             onCountChange={(count) => setCounts((prev) => ({ ...prev, vault: count }))}
           />
         )
