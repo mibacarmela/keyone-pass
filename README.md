@@ -147,6 +147,7 @@ Notes:
 - [Implementation Documentation](docs/IMPLEMENTATION_PLAN.md)
 - [Product Roadmap](docs/ROADMAP.md)
 - [Phase 2 Report](docs/PHASE_2_REPORT.md)
+- [Release & Signing](docs/RELEASE.md)
 
 ## 🎯 Roadmap
 
