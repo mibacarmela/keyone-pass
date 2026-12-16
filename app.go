@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -834,4 +835,56 @@ func (a *App) sendSMTPMessage(cfg SMTPSettings, subject, body string) error {
 func (a *App) ListAuditLogs() ([]map[string]any, error) {
 	s, err := a.service(); if err != nil { return nil, err }
 	return s.StoreListAuditLogs(100)
+}
+
+func (a *App) ExportVault(format string) (string, error) {
+	s, err := a.service()
+	if err != nil { return "", err }
+	format = strings.ToLower(strings.TrimSpace(format))
+	var data string
+	var defaultName string
+	var filters []runtime.FileFilter
+	switch format {
+	case "csv":
+		data, err = s.ExportCredentialsCSV()
+		defaultName = "keyone-pass-export.csv"
+		filters = []runtime.FileFilter{{DisplayName: "CSV", Pattern: "*.csv"}}
+	default:
+		format = "json"
+		data, err = s.ExportCredentialsJSON()
+		defaultName = "keyone-pass-export.json"
+		filters = []runtime.FileFilter{{DisplayName: "JSON", Pattern: "*.json"}}
+	}
+	if err != nil { return "", err }
+	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{DefaultFilename: defaultName, Title: "Export vault", Filters: filters})
+	if err != nil { return "", err }
+	if path == "" { return "", nil }
+	if err := os.WriteFile(path, []byte(data), 0o600); err != nil { return "", err }
+	a.logEvent("warn", "vault_exported", fmt.Sprintf("Vault exported to %s (%s)", filepath.Base(path), format))
+	return path, nil
+}
+
+func (a *App) ImportVault(format string) (*vault.ImportResult, error) {
+	s, err := a.service()
+	if err != nil { return nil, err }
+	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{Title: "Import credentials", Filters: []runtime.FileFilter{{DisplayName: "Supported", Pattern: "*.json;*.csv;*.1pux;*.kdbx"}, {DisplayName: "JSON", Pattern: "*.json"}, {DisplayName: "CSV", Pattern: "*.csv"}, {DisplayName: "All files", Pattern: "*.*"}}})
+	if err != nil { return nil, err }
+	if path == "" { return &vault.ImportResult{}, nil }
+	// #nosec G304 -- local user selected file
+	b, err := os.ReadFile(path)
+	if err != nil { return nil, err }
+	lower := strings.ToLower(path)
+	if strings.HasSuffix(lower, ".kdbx") {
+		return nil, fmt.Errorf("KeePass .kdbx import is not supported yet. Export from KeePass as CSV or XML/JSON-compatible format, then import CSV")
+	}
+	if strings.HasSuffix(lower, ".1pux") {
+		return nil, fmt.Errorf("1Password .1pux import is not supported yet. Export from 1Password as CSV, then import as 1Password CSV")
+	}
+	if format == "auto" || strings.TrimSpace(format) == "" {
+		if strings.HasSuffix(lower, ".csv") { format = "csv" } else { format = "auto" }
+	}
+	res, err := s.ImportCredentials(format, string(b))
+	if err != nil { return nil, err }
+	a.logEvent("info", "vault_imported", fmt.Sprintf("Imported %d credentials (skipped %d) from %s", res.Imported, res.Skipped, filepath.Base(path)))
+	return res, nil
 }

@@ -25,6 +25,8 @@ export function ExitApp():Promise<void>;
 
 export function ExportSecureFile(arg1:string,arg2:string):Promise<void>;
 
+export function ExportVault(arg1:string):Promise<string>;
+
 export function GeneratePassword(arg1:main.GenerateRequest):Promise<main.GenerateResponse>;
 
 export function GetAlertPolicy():Promise<main.AlertPolicy>;
@@ -40,6 +42,8 @@ export function GetSMTPSettings():Promise<main.SMTPSettings>;
 export function HasRecovery():Promise<boolean>;
 
 export function HideToTray():Promise<void>;
+
+export function ImportVault(arg1:string):Promise<vault.ImportResult>;
 
 export function Initialize(arg1:main.InitRequest):Promise<void>;
 

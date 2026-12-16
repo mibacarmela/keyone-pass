@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Download, Puzzle, Save, Shield, Timer, Keyboard } from 'lucide-react'
-import { BrowserBridgeStatus, GetAlertPolicy, GetPreferences, GetSMTPSettings, HasRecovery, ListAuditLogs, RevealBrowserExtension, SaveAlertPolicy, SavePreferences, SaveSMTPSettings, SetupRecovery, TestSMTP } from '../../wailsjs/go/main/App'
+import { BrowserBridgeStatus, ExportVault, GetAlertPolicy, GetPreferences, GetSMTPSettings, HasRecovery, ImportVault, ListAuditLogs, RevealBrowserExtension, SaveAlertPolicy, SavePreferences, SaveSMTPSettings, SetupRecovery, TestSMTP } from '../../wailsjs/go/main/App'
 import type { Preferences } from '../types'
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Select, useToast } from '../components/ui'
 
@@ -23,6 +23,8 @@ export function SettingsScreen() {
   const [recoveryCode, setRecoveryCode] = useState<string>('')
   const [alertPolicy, setAlertPolicy] = useState<any>({ failedUnlockThreshold: 5, notifyOnAutoDelete: true, notifyOnFailedUnlock: true })
   const [logs, setLogs] = useState<any[]>([])
+  const [importFormat, setImportFormat] = useState<string>('auto')
+  const [ioBusy, setIoBusy] = useState(false)
 
   useEffect(() => {
     void (async () => {
@@ -156,6 +158,36 @@ export function SettingsScreen() {
             <Button variant="secondary" onClick={async () => { try { const code = await SetupRecovery(); setRecoveryCode(String(code)); setHasRecovery(true); toast.success('Recovery key generated') } catch (e) { toast.error('Could not generate recovery key', { description: String(e) }) } }}>Generate recovery key</Button>
           </div>
           <p className="text-11 text-muted-strong">Important: master password cannot be recovered without this key. If you lose both master password and recovery key, the encrypted vault cannot be decrypted.</p>
+        </CardContent>
+      </Card>
+
+      <Card padding="md">
+        <CardHeader>
+          <div>
+            <CardTitle>Import / Export</CardTitle>
+            <CardDescription>Move credentials in and out safely.</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-13 text-muted-strong">Export creates a local file. CSV is plaintext (use only for trusted migration). JSON is recommended for KeyOne backup/migration.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" loading={ioBusy} onClick={async () => { setIoBusy(true); try { const p = await ExportVault('json'); if (p) toast.success('Exported JSON', { description: String(p) }) } catch (e) { toast.error('Export failed', { description: String(e) }) } finally { setIoBusy(false) } }}>Export JSON</Button>
+            <Button variant="secondary" loading={ioBusy} onClick={async () => { setIoBusy(true); try { const p = await ExportVault('csv'); if (p) toast.success('Exported CSV', { description: String(p) }) } catch (e) { toast.error('Export failed', { description: String(e) }) } finally { setIoBusy(false) } }}>Export CSV</Button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-[220px_auto] sm:items-end">
+            <label className="block">
+              <span className="mb-1.5 block text-12 font-ui text-muted-strong">Import format</span>
+              <select value={importFormat} onChange={(e) => setImportFormat(e.target.value)} className="h-10 w-full rounded-control border border-border bg-surface px-3 text-13 text-text">
+                <option value="auto">Auto detect</option>
+                <option value="csv">CSV (generic)</option>
+                <option value="bitwarden_json">Bitwarden JSON</option>
+                <option value="onepassword_csv">1Password CSV</option>
+                <option value="keyone_json">KeyOne JSON</option>
+              </select>
+            </label>
+            <Button loading={ioBusy} onClick={async () => { setIoBusy(true); try { const res: any = await ImportVault(importFormat); if (res && (res.imported || res.skipped)) { toast.success(`Import finished: ${res.imported || 0} imported, ${res.skipped || 0} skipped`) } else if (res && res.imported === 0 && res.skipped === 0) { /* cancelled */ } } catch (e) { toast.error('Import failed', { description: String(e) }) } finally { setIoBusy(false) } }}>Import file</Button>
+          </div>
+          <p className="text-11 text-muted-strong">Supported now: KeyOne JSON, generic CSV, Bitwarden JSON, 1Password CSV. KeePass <span className="font-ui">.kdbx</span> / 1Password <span className="font-ui">.1pux</span>: export to CSV from source app then import here.</p>
         </CardContent>
       </Card>
 

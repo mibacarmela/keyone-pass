@@ -360,6 +360,22 @@ export namespace vault {
 	        this.title = source["title"];
 	    }
 	}
+	export class ImportResult {
+	    imported: number;
+	    skipped: number;
+	    errors: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ImportResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.imported = source["imported"];
+	        this.skipped = source["skipped"];
+	        this.errors = source["errors"];
+	    }
+	}
 	export class Preferences {
 	    autoLockMinutes: number;
 	    clipboardClearSeconds: number;
