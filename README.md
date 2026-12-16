@@ -79,7 +79,17 @@ From encrypted password storage to secure file management, browser integration, 
 | Node.js | 22+ |
 | Wails CLI | v2.x |
 
-## Setup
+## Download (Recommended)
+
+For most users, no build is needed:
+
+1. Open: https://github.com/mibacarmela/keyone-pass/releases/latest
+2. Download **`keyone-pass-windows-amd64-installer.exe`** (recommended) or **`keyone-pass-windows-amd64.exe`** (portable).
+3. Run the file and install/open KeyOne Pass.
+
+> If Windows SmartScreen shows a warning (unsigned build), click **More info** → **Run anyway** only if the file was downloaded from the official KeyOne Pass release page.
+
+## Developer Setup
 
 ```powershell
 cd C:\xampp\htdocs\keyvulte
