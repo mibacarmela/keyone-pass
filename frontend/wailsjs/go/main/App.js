@@ -46,8 +46,8 @@ export function ExportSecureFile(arg1, arg2) {
   return window['go']['main']['App']['ExportSecureFile'](arg1, arg2);
 }
 
-export function ExportVault(arg1) {
-  return window['go']['main']['App']['ExportVault'](arg1);
+export function ExportVault(arg1, arg2) {
+  return window['go']['main']['App']['ExportVault'](arg1, arg2);
 }
 
 export function GeneratePassword(arg1) {
@@ -82,8 +82,8 @@ export function HideToTray() {
   return window['go']['main']['App']['HideToTray']();
 }
 
-export function ImportVault(arg1) {
-  return window['go']['main']['App']['ImportVault'](arg1);
+export function ImportVault(arg1, arg2) {
+  return window['go']['main']['App']['ImportVault'](arg1, arg2);
 }
 
 export function Initialize(arg1) {

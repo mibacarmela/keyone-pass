@@ -25,6 +25,8 @@ export function SettingsScreen() {
   const [logs, setLogs] = useState<any[]>([])
   const [importFormat, setImportFormat] = useState<string>('auto')
   const [ioBusy, setIoBusy] = useState(false)
+  const [exportPassword, setExportPassword] = useState('')
+  const [importPassword, setImportPassword] = useState('')
 
   useEffect(() => {
     void (async () => {
@@ -165,14 +167,20 @@ export function SettingsScreen() {
         <CardHeader>
           <div>
             <CardTitle>Import / Export</CardTitle>
-            <CardDescription>Move credentials in and out safely.</CardDescription>
+            <CardDescription>Move credentials in and out safely (encrypted by default).</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-13 text-muted-strong">Export creates a local file. CSV is plaintext (use only for trusted migration). JSON is recommended for KeyOne backup/migration.</p>
+          <div className="rounded-control border border-warning/20 bg-warning/5 px-3 py-2.5 text-12 text-warning-text">
+            Plaintext export (CSV/JSON) exposes passwords in clear text. Use encrypted backup unless you fully trust the destination.
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input label="Export backup password" type="password" value={exportPassword} onChange={(e) => setExportPassword(e.target.value)} placeholder="Required for encrypted backup" />
+            <Input label="Import backup password" type="password" value={importPassword} onChange={(e) => setImportPassword(e.target.value)} placeholder="Only for encrypted backup" />
+          </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" loading={ioBusy} onClick={async () => { setIoBusy(true); try { const p = await ExportVault('json'); if (p) toast.success('Exported JSON', { description: String(p) }) } catch (e) { toast.error('Export failed', { description: String(e) }) } finally { setIoBusy(false) } }}>Export JSON</Button>
-            <Button variant="secondary" loading={ioBusy} onClick={async () => { setIoBusy(true); try { const p = await ExportVault('csv'); if (p) toast.success('Exported CSV', { description: String(p) }) } catch (e) { toast.error('Export failed', { description: String(e) }) } finally { setIoBusy(false) } }}>Export CSV</Button>
+            <Button loading={ioBusy} onClick={async () => { setIoBusy(true); try { const p = await ExportVault('encrypted', exportPassword); if (p) { toast.success('Encrypted backup exported', { description: String(p) }); setExportPassword('') } } catch (e) { toast.error('Export failed', { description: String(e) }) } finally { setIoBusy(false) } }}>Export encrypted backup</Button>
+            <Button variant="secondary" loading={ioBusy} onClick={async () => { if (!window.confirm('CSV export is PLAINTEXT and will expose passwords. Continue?')) return; setIoBusy(true); try { const p = await ExportVault('csv_plain', ''); if (p) toast.success('Plaintext CSV exported', { description: String(p) }) } catch (e) { toast.error('Export failed', { description: String(e) }) } finally { setIoBusy(false) } }}>Export CSV (plaintext)</Button>
           </div>
           <div className="grid gap-3 sm:grid-cols-[220px_auto] sm:items-end">
             <label className="block">
@@ -182,19 +190,19 @@ export function SettingsScreen() {
                 <option value="csv">CSV (generic)</option>
                 <option value="bitwarden_json">Bitwarden JSON</option>
                 <option value="onepassword_csv">1Password CSV</option>
-                <option value="keyone_json">KeyOne JSON</option>
+                <option value="keyone_json">KeyOne JSON (plaintext)</option>
               </select>
             </label>
-            <Button loading={ioBusy} onClick={async () => { setIoBusy(true); try { const res: any = await ImportVault(importFormat); if (res && (res.imported || res.skipped)) { toast.success(`Import finished: ${res.imported || 0} imported, ${res.skipped || 0} skipped`) } else if (res && res.imported === 0 && res.skipped === 0) { /* cancelled */ } } catch (e) { toast.error('Import failed', { description: String(e) }) } finally { setIoBusy(false) } }}>Import file</Button>
+            <Button variant="secondary" loading={ioBusy} onClick={async () => { setIoBusy(true); try { const res = await ImportVault(importFormat, importPassword); if (res && ((res as any).imported > 0 || (res as any).skipped > 0)) { toast.success(`Import finished: ${(res as any).imported || 0} imported, ${(res as any).skipped || 0} skipped`); setImportPassword('') } else if (res && (res as any).imported === 0 && (res as any).skipped === 0) { /* cancelled */ } } catch (e) { toast.error('Import failed', { description: String(e) }) } finally { setIoBusy(false) } }}>Import file</Button>
           </div>
-          <p className="text-11 text-muted-strong">Supported now: KeyOne JSON, generic CSV, Bitwarden JSON, 1Password CSV. KeePass <span className="font-ui">.kdbx</span> / 1Password <span className="font-ui">.1pux</span>: export to CSV from source app then import here.</p>
+          <p className="text-11 text-muted-strong">Supported: encrypted KeyOne backup, generic CSV, Bitwarden JSON, 1Password CSV, KeyOne JSON. KeePass <span className="font-ui">.kdbx</span> / 1Password <span className="font-ui">.1pux</span>: export to CSV from source app, then import here.</p>
         </CardContent>
       </Card>
 
       <Card padding="md">
         <CardHeader>
           <div>
-            <CardTitle>SMTP alerts (email)</CardTitle>
+            <CardTitle>SMTP alerts (email)</CardTitle><CardTitle>SMTP alerts (email)</CardTitle>
             <CardDescription>Configure SMTP for alerts/test emails. Password reset for the local master password is not possible by design.</CardDescription>
           </div>
         </CardHeader>

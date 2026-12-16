@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"keyone-pass/internal/crypto"
 )
 
 type ExportCredential struct {
@@ -303,3 +305,17 @@ func parse1PasswordCSV(content string) ([]CredentialInput, error) {
 
 // ensure io import used? not needed but keep compile clean
 var _ = io.Discard
+
+func (s *Service) ExportCredentialsEncrypted(exportPassword string) (string, error) {
+	plain, err := s.ExportCredentialsJSON()
+	if err != nil { return "", err }
+	enc, err := crypto.EncryptBackup([]byte(exportPassword), []byte(plain))
+	if err != nil { return "", err }
+	return string(enc), nil
+}
+
+func (s *Service) ImportCredentialsEncrypted(exportPassword string, content string) (*ImportResult, error) {
+	plain, err := crypto.DecryptBackup([]byte(exportPassword), []byte(content))
+	if err != nil { return nil, err }
+	return s.ImportCredentials("keyone_json", string(plain))
+}

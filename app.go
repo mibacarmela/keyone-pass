@@ -1,4 +1,4 @@
-﻿package main
+package main
 
 import (
 	"context"
@@ -837,7 +837,7 @@ func (a *App) ListAuditLogs() ([]map[string]any, error) {
 	return s.StoreListAuditLogs(100)
 }
 
-func (a *App) ExportVault(format string) (string, error) {
+func (a *App) ExportVault(format string, exportPassword string) (string, error) {
 	s, err := a.service()
 	if err != nil { return "", err }
 	format = strings.ToLower(strings.TrimSpace(format))
@@ -845,15 +845,22 @@ func (a *App) ExportVault(format string) (string, error) {
 	var defaultName string
 	var filters []runtime.FileFilter
 	switch format {
-	case "csv":
+	case "csv_plain":
 		data, err = s.ExportCredentialsCSV()
-		defaultName = "keyone-pass-export.csv"
-		filters = []runtime.FileFilter{{DisplayName: "CSV", Pattern: "*.csv"}}
-	default:
-		format = "json"
+		defaultName = "keyone-pass-export-PLAINTEXT.csv"
+		filters = []runtime.FileFilter{{DisplayName: "CSV (plaintext)", Pattern: "*.csv"}}
+	case "json_plain":
 		data, err = s.ExportCredentialsJSON()
-		defaultName = "keyone-pass-export.json"
-		filters = []runtime.FileFilter{{DisplayName: "JSON", Pattern: "*.json"}}
+		defaultName = "keyone-pass-export-PLAINTEXT.json"
+		filters = []runtime.FileFilter{{DisplayName: "JSON (plaintext)", Pattern: "*.json"}}
+	default:
+		format = "encrypted"
+		if strings.TrimSpace(exportPassword) == "" {
+			return "", fmt.Errorf("export password is required for encrypted backup")
+		}
+		data, err = s.ExportCredentialsEncrypted(exportPassword)
+		defaultName = "keyone-pass-backup.keyone.json"
+		filters = []runtime.FileFilter{{DisplayName: "KeyOne encrypted backup", Pattern: "*.json"}}
 	}
 	if err != nil { return "", err }
 	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{DefaultFilename: defaultName, Title: "Export vault", Filters: filters})
@@ -864,7 +871,7 @@ func (a *App) ExportVault(format string) (string, error) {
 	return path, nil
 }
 
-func (a *App) ImportVault(format string) (*vault.ImportResult, error) {
+func (a *App) ImportVault(format string, exportPassword string) (*vault.ImportResult, error) {
 	s, err := a.service()
 	if err != nil { return nil, err }
 	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{Title: "Import credentials", Filters: []runtime.FileFilter{{DisplayName: "Supported", Pattern: "*.json;*.csv;*.1pux;*.kdbx"}, {DisplayName: "JSON", Pattern: "*.json"}, {DisplayName: "CSV", Pattern: "*.csv"}, {DisplayName: "All files", Pattern: "*.*"}}})
@@ -880,10 +887,29 @@ func (a *App) ImportVault(format string) (*vault.ImportResult, error) {
 	if strings.HasSuffix(lower, ".1pux") {
 		return nil, fmt.Errorf("1Password .1pux import is not supported yet. Export from 1Password as CSV, then import as 1Password CSV")
 	}
+
+	content := string(b)
+	trimmed := strings.TrimSpace(content)
+	// Detect encrypted backup
+	var probe map[string]any
+	if err := json.Unmarshal([]byte(trimmed), &probe); err == nil {
+		if _, hasData := probe["data"]; hasData {
+			if _, hasSalt := probe["salt"]; hasSalt {
+				if strings.TrimSpace(exportPassword) == "" {
+					return nil, fmt.Errorf("this is an encrypted backup. Enter export password to import")
+				}
+				res, err := s.ImportCredentialsEncrypted(exportPassword, trimmed)
+				if err != nil { return nil, err }
+				a.logEvent("info", "vault_imported", fmt.Sprintf("Imported %d credentials (skipped %d) from %s", res.Imported, res.Skipped, filepath.Base(path)))
+				return res, nil
+			}
+		}
+	}
+
 	if format == "auto" || strings.TrimSpace(format) == "" {
 		if strings.HasSuffix(lower, ".csv") { format = "csv" } else { format = "auto" }
 	}
-	res, err := s.ImportCredentials(format, string(b))
+	res, err := s.ImportCredentials(format, content)
 	if err != nil { return nil, err }
 	a.logEvent("info", "vault_imported", fmt.Sprintf("Imported %d credentials (skipped %d) from %s", res.Imported, res.Skipped, filepath.Base(path)))
 	return res, nil
