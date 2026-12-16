@@ -46,3 +46,15 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` verified complete.
 
 ## Phase 6 �?" Production
 [ ] Not started.
+
+## Post-Phase 2 Enhancements (Implemented)
+
+- [x] Browser extension MVP (Chrome/Edge) with local desktop bridge (token-authenticated localhost API)
+- [x] Extension autofill chooser for multiple accounts
+- [x] Extension save-prompt flow (capture login and save/update in local vault when unlocked)
+- [x] Stable bridge connection settings (fixed local port + persisted token)
+- [x] Recovery key flow for master-password reset (offline key)
+- [x] Secure Files encrypted vault (AES-GCM via vault key) with per-file expiry policy
+- [x] SMTP settings + test email
+- [x] Alert policy + local audit logs (failed unlock threshold, secure-file auto-delete alerts)
+- [~] Browser extension production hardening (broader site compatibility, native messaging/installer UX, deeper automated tests)

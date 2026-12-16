@@ -25,6 +25,13 @@
 
 ---
 
+## Current Status
+
+- **Phase 1 (Desktop Foundation):** implemented
+- **Phase 2 (Premium Quick Access & Windows Integration):** implemented in code; manual Windows runtime verification is still recommended (global hotkey/tray/paste/session-lock across real apps)
+- **Post-Phase 2 enhancements:** browser extension bridge MVP, recovery key, secure files vault, SMTP alerts/logging
+- **Phase 3+ (enterprise backend/sync/SSO/MFA):** not started
+
 ## 🛡️ Your Digital Security, All in One Place.
 
 Your passwords, accounts, and sensitive documents deserve the highest level of protection.
@@ -37,142 +44,100 @@ From encrypted password storage to secure file management, browser integration, 
 
 ## ✨ Powerful Security Features
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🔐 Advanced Password Protection
-
-Securely manage your passwords and sensitive credentials in a protected vault.
-
-- Encrypted credential storage
-- Master password protection
-- Secure vault locking
-- Password organization
-- Favorites and instant search
-
-</td>
-<td width="50%" valign="top">
-
-### 📁 Secure File Storage
-
-Keep important digital information organized and protected.
-
-- Protected file storage
-- Controlled access to sensitive files
-- Configurable retention and deletion policies
-- Privacy-focused file management
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 📧 Email Security Notifications
-
-Stay informed about important security-related events.
-
-- Email notification integration
-- Security event notifications
-- Configurable SMTP infrastructure
-- Important account activity alerts
-
-</td>
-<td width="50%" valign="top">
-
-### 🌐 Browser Integration & Autofill
-
-A smarter way to access your credentials while browsing.
-
-- Browser extension integration
-- Automatic credential detection
-- Secure autofill workflows
-- Faster and safer login experiences
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### ☁️ Secure Synchronization
-
-Designed to support secure access across devices.
-
-- Encrypted synchronization architecture
-- Centralized credential management
-- Secure infrastructure
-- Data protection throughout synchronization
-
-</td>
-<td width="50%" valign="top">
-
-### 🏢 Enterprise-Ready Vision
-
-Built with professional security management in mind.
-
-- Structured credential management
-- Security-focused architecture
-- Extensible infrastructure
-- Future enterprise identity integrations
-
-</td>
-</tr>
-</table>
+- **Advanced Password Protection:** encrypted local vault, master password, lock/unlock, search, favorites.
+- **Quick Access (Windows):** global shortcut, quick copy/paste flow, tray integration, auto-lock options.
+- **Secure File Storage:** encrypted local file vault with per-file expiry policy.
+- **Recovery Key:** offline recovery key for master-password reset flow.
+- **Email Security / Alerts:** SMTP settings, test email, alert policy, local audit logs.
+- **Browser Integration (MVP):** Chrome/Edge extension connected to desktop app via local token-protected bridge, autofill and save prompt.
 
 ## 🔒 Security Is Our Foundation
 
-KeyOne Pass is designed around a security-first architecture.
-
-We believe that protecting credentials requires more than simply storing passwords behind a login screen.
-
-Our approach focuses on:
-
-- **Strong Encryption:** Cryptographic protection for sensitive stored information.
-- **Protected Vault Access:** Master-password-based access control.
-- **Local-First Privacy:** Core vault functionality designed to operate locally.
-- **Secure Data Handling:** Minimize unnecessary exposure of sensitive information.
-- **Data Retention Policies:** Configurable approaches to protecting and deleting stored files.
-- **Security Notifications:** Email infrastructure designed to keep users informed.
-- **Dedicated Security Architecture:** Documented threat models, cryptographic design, and security policies.
-
-Our goal is to make advanced credential protection accessible without sacrificing usability.
-
-## 🚀 More Than a Password Manager
-
-KeyOne Pass is designed to evolve into a complete digital credential protection platform.
-
-| Capability | Description |
-|---|---|
-| Password Vault | Centralized credential management |
-| Encryption | Protection of sensitive stored data |
-| Secure File Management | Protected storage and retention policies |
-| Email Notifications | Security-related email alerts |
-| Browser Integration | Extension-based credential access |
-| Autofill | Streamlined login workflows |
-| Synchronization | Secure multi-device data access |
-| Enterprise Security | Expanded identity and access management |
-
-*Feature availability depends on the current application build and connected services. Capabilities under development are not represented as active functionality.*
+- **Strong Encryption:** cryptographic protection for sensitive stored information.
+- **Protected Vault Access:** master-password-based access control.
+- **Local-First Privacy:** core vault functionality operates locally.
+- **Secure Data Handling:** sensitive actions handled by Go backend/vault layers.
+- **Recovery:** master password cannot be recovered without a recovery key.
 
 ## ⚡ Built With Modern Technology
 
 | Technology | Purpose |
 |---|---|
 | Go | Secure backend application logic |
-| Wails | Native Windows desktop framework |
-| React | Modern user interface |
-| TypeScript | Reliable frontend architecture |
+| Wails v2 | Native Windows desktop framework |
+| React + TypeScript | Frontend UI |
 | Vite | Frontend build and development |
+| SQLite (local) | Encrypted local vault storage |
 
-## 🖥️ Platform
+## 🖥️ System Requirements
 
-- Windows 10
-- Windows 11
-- Microsoft Edge WebView2 Runtime
+| Dependency | Requirement |
+|---|---|
+| Windows | Windows 10 / 11 |
+| WebView2 | Microsoft Edge WebView2 Runtime |
+| Go | 1.21+ |
+| Node.js | 22+ |
+| Wails CLI | v2.x |
 
-## 📚 Security & Technical Documentation
+## Setup
 
-Transparency and engineering discipline are important parts of our development process.
+```powershell
+cd C:\xampp\htdocs\keyvulte
+cd frontend
+npm install
+cd ..
+```
+
+## Development
+
+```powershell
+cd C:\xampp\htdocs\keyvulte
+$env:Path = "C:\Program Files\Go\bin;$env:USERPROFILE\go\bin;$env:Path"
+wails dev
+```
+
+## Production Build
+
+```powershell
+cd C:\xampp\htdocs\keyvulte
+$env:Path = "C:\Program Files\Go\bin;$env:USERPROFILE\go\bin;$env:Path"
+wails build
+```
+
+Output:
+
+```text
+build/bin/keyone-pass.exe
+```
+
+## Tests
+
+```powershell
+cd C:\xampp\htdocs\keyvulte
+go test ./...
+```
+
+```powershell
+cd C:\xampp\htdocs\keyvulte\frontend
+npm test -- --run
+```
+
+## Browser Extension (MVP)
+
+The extension lives in `browser-extension/` and connects to the running desktop app via a local authenticated bridge.
+
+1. Open the desktop app and unlock the vault.
+2. Go to **Settings → Browser extension** and copy the Bridge URL + Pairing token.
+3. Open `chrome://extensions` / `edge://extensions`, enable Developer mode, click **Load unpacked**, and select `browser-extension/`.
+4. Open the extension popup, paste URL/token, and click **Connect**.
+5. On supported login pages, KeyOne can autofill matching credentials and offer to save new logins.
+
+Notes:
+- Vault must be unlocked for autofill/save.
+- The extension communicates only with the local desktop bridge (token required).
+- Autofill/save detection is MVP quality and may need per-site tuning.
+
+## 📚 Documentation
 
 - [System Architecture](docs/ARCHITECTURE.md)
 - [Threat Model](docs/THREAT_MODEL.md)
@@ -181,14 +146,15 @@ Transparency and engineering discipline are important parts of our development p
 - [Design System](docs/DESIGN_SYSTEM.md)
 - [Implementation Documentation](docs/IMPLEMENTATION_PLAN.md)
 - [Product Roadmap](docs/ROADMAP.md)
+- [Phase 2 Report](docs/PHASE_2_REPORT.md)
 
-## 🎯 Our Mission
+## 🎯 Roadmap
 
-We are building a smarter way to protect digital identities.
+- **Phase 1:** Core local vault ✅
+- **Phase 2:** Quick Access + Windows integration ✅ (manual desktop verification pending)
+- **Phase 3+:** Backend, sync, MFA/SSO, enterprise features ⏳
 
-KeyOne Pass brings together password management, encrypted storage, secure file handling, browser convenience, and security awareness in one unified platform.
-
-Whether you manage personal accounts or sensitive business credentials, your security should never be an afterthought.
+See [docs/ROADMAP.md](docs/ROADMAP.md) for details.
 
 ---
 
